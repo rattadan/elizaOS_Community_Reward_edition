@@ -9,8 +9,6 @@ check folder /agent/data for userprofiles and the RAG embeddings in db.sqlite
 
 The character is fully customizable, so you can set it to your mascot, or whatever you like
 
-
-
 | Address users register | Payout chain | Token |
 | --- | --- | --- |
 | `inj1...` | Injective | `COMMUNITY_TOKEN_DENOM` (e.g. CYGNX) |
@@ -25,15 +23,17 @@ The decision which chain is used, is based on the users registered address (inj1
 ## 1. Prerequisites
 
 - **Node.js 23** (with corepack / pnpm 10)
-- **Ollama** (if using local models) — https://ollama.com
+- **Ollama** (if using local models) — <https://ollama.com>
 - Bot tokens for the clients you want (see below)
 
 ```bash
 pnpm install
 cp .env.example .env
 ```
+
 copy the example environment file to your local hidden .env file
 This .env contains the private keys, keep it safe, use a unique wallet for your agent, not your lifetime holdings
+
 ---
 
 ## 2. LLM settings
@@ -103,7 +103,7 @@ into requests — set to `false` if your provider supports reasoning tokens.
 TELEGRAM_BOT_TOKEN=123456:ABC-DEF...
 ```
 
-4. Invite the bot to your group and send any message — the bot replies.
+1. Invite the bot to your group and send any message — the bot replies.
 
 ---
 
@@ -272,7 +272,6 @@ pm2 start --name community-bot "pnpm start --characters=characters/don-corleone.
 pm2 save
 pm2 log
 ```
-
 
 Data files (`community-registry.json`, user profiles, sqlite db) live under
 `agent/data/` relative to the working directory — always run from the repo root.
