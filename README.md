@@ -57,12 +57,22 @@ MEDIUM_OLLAMA_MODEL=llama3.2
 LARGE_OLLAMA_MODEL=llama3.2
 ```
 
-Embedding is needed for RAG memories embedding
-
-You can also give your bot knowledge about your project, add as .md file in folder /characters/knowledge and create a new folder or use exisitng in the template
+An embedding model is needed for RAG memories — this applies no matter which
+LLM provider you use (Ollama **and** OpenAI).
 
 Leave `USE_OLLAMA_EMBEDDING` blank to use the built-in local BGE embeddings
-(no extra model needed), or set it to `TRUE` and pull `mxbai-embed-large`.
+(no extra model needed), or use Ollama for embeddings:
+
+```bash
+ollama pull mxbai-embed-large
+```
+
+```env
+USE_OLLAMA_EMBEDDING=TRUE
+OLLAMA_EMBEDDING_MODEL=mxbai-embed-large
+```
+
+You can also give your bot knowledge about your project, add as .md file in folder /characters/knowledge and create a new folder or use exisitng in the template
 
 > On weak servers, `llama3.2:1b` fits in ~1.3 GB. Larger models give
 > noticeably better replies.
