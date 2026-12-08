@@ -1,0 +1,30 @@
+import type { Message } from "@telegraf/types";
+import type { Context, Telegraf } from "telegraf";
+import { debugLLM } from "./debug";
+import { sendTypingNotification } from "./typing-notification";
+import {
+    composeContext,
+    elizaLogger,
+    ServiceType,
+    composeRandomUser,
+    getEmbeddingZeroVector,
+    stringToUuid,
+    generateMessageResponse,
+    generateText,
+    generateShouldRespond,
+    ModelClass,
+    type Content,
+    type HandlerCallback,
+    type IAgentRuntime,
+    type IImageDescriptionService,
+    type Memory,
+    type State,
+    type UUID,
+} from "@elizaos/core";
+import { telegramMessageHandlerTemplate, telegramPinnedMessageTemplate } from "./templates";
+import { MediaType } from "./mediaType";
+import fs from "fs";
+import path from "path";
+import { escapeMarkdown } from "./utils";
+
+// ... rest of the file content

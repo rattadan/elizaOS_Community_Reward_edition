@@ -1,0 +1,16 @@
+{
+  "version": "0.25.9",
+  "packages": [
+    "packages/*",
+    "agent",
+    "!packages/_examples"
+  ],
+  "npmClient": "pnpm",
+  "command": {
+    "publish": {
+      "registry": "https://registry.npmjs.org/",
+      "access": "public",
+      "allowBranch": "main"
+    }
+  }
+}

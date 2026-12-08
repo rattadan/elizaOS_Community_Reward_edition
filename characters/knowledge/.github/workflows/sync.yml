@@ -1,0 +1,102 @@
+name: Sync Knowledge Sources
+
+on:
+  schedule:
+    - cron: '0 4 * * *'  # Run daily at 4 AM UTC
+  workflow_dispatch:  # Allow manual triggering
+
+# Add permissions configuration
+permissions:
+  contents: write  # Allow pushing to the repository
+
+jobs:
+  sync-sources:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Fetch all history for proper comparisons
+          token: ${{ secrets.GH_PAT }}  # Use PAT for authentication
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+      
+      # Step 1: Create directory structure if it doesn't exist
+      - name: Ensure directories exist
+        run: |
+          mkdir -p docs
+          mkdir -p github
+          mkdir -p daily-silk
+      
+      # Step 2: ElizaOS Docs
+      - name: Sync ElizaOS Documentation
+        run: |
+          # Clone the repo temporarily
+          git clone -b jin-docs-v2 --depth 1 https://github.com/elizaOS/eliza.git temp-elizaos
+          
+          # Use tar to find and copy markdown files while preserving directory structure
+          find temp-elizaos/packages/docs -name "*.md" -o -name "*.mdx" | tar -cf - -T - | tar -xf - --strip-components=3 -C docs/
+          
+          # Clean up
+          rm -rf temp-elizaos
+      
+      # Step 3: Daily Silk Docs
+      - name: Sync Daily Silk Documentation
+        run: |
+          # Clone the repo temporarily
+          git clone --depth 1 https://github.com/madjin/daily-silk.git temp-daily-silk
+          
+          # Copy only markdown files from data directory
+          find temp-daily-silk/data -name "*.md" | tar -cf - -T - | tar -xf - --strip-components=2 -C daily-silk/
+          
+          # Clean up
+          rm -rf temp-daily-silk
+      
+      # Step 4: GitHub Activity Logs
+      - name: Sync GitHub Activity Logs
+        run: |
+          # Clone the repo temporarily
+          git clone -b _data --single-branch https://github.com/elizaos/elizaos.github.io.git temp-github-data
+          
+          # Copy files from the correct paths
+          rsync -av temp-github-data/data/elizaos_eliza/ github/
+          
+          # Clean up
+          rm -rf temp-github-data
+           
+      # Step 5: Generate metrics about the sync
+      - name: Generate sync metrics
+        run: |
+          echo "# Knowledge Sync Report" > sync-report.md
+          echo "Generated at: $(date)" >> sync-report.md
+          echo "" >> sync-report.md
+          
+          echo "## File Counts" >> sync-report.md
+          echo "- Docs: $(find docs -type f -name "*.md" | wc -l) files" >> sync-report.md
+          echo "- GitHub activity: $(find github -type f -name "*.md" | wc -l) files" >> sync-report.md
+          echo "" >> sync-report.md
+          
+          echo "## Latest Files" >> sync-report.md
+
+          echo "### Latest GitHub Activity (Day)" >> sync-report.md
+          ls -t github/summaries/day/*.md | head -5 | xargs -n 1 basename >> sync-report.md
+      
+      # Step 7: Commit and push changes
+      - name: Commit and push if changes
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          
+          git add docs/ github/ daily-silk/ sync-report.md
+          
+          # Check if there are any changes
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Daily Knowledge Sync: $(date +%Y-%m-%d)"
+            git push "https://${{ secrets.GH_PAT }}@github.com/${{ github.repository }}.git"
+          fi
